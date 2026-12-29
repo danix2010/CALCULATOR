@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kraken: мой портфель</title>
+<meta name="claude:search" content="Шуточный демо-сайт брокерского счёта с вымышленным портфелем из российских акций в рублях. Вход по паролю, графики, вкладки с историей и дивидендами, карточки акций, живые цены, адаптирован под телефон. Деньги не настоящие.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#edeefa;--card:#fff;--ink:#17143a;--mute:#6a678c;--line:#e2e1f2;--acc:#5a3df0;--up:#07895a;--down:#d12f55;--on:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d0a24;--card:#181440;--ink:#f1efff;--mute:#9e99c8;--line:#2b2660;--acc:#8f78ff;--up:#43e0a0;--down:#ff708e}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0a24;--card:#181440;--ink:#f1efff;--mute:#9e99c8;--line:#2b2660;--acc:#8f78ff;--up:#43e0a0;--down:#ff708e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:auto;padding:20px 14px}
+h1,#total{font-family:Unbounded,system-ui,sans-serif}
+h1{margin:0;font-size:1.25rem}h2{font-size:1rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+#login{max-width:360px;margin:12vh auto 0;display:grid;gap:14px;text-align:center}
+input,button{font:inherit;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:800;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+header button{width:auto;padding:8px 16px}
+.hero{background:linear-gradient(135deg,#4527d8,#8a3ffc 60%,#c440b8);color:#fff;border:0;padding-bottom:8px}
+#total{font-size:clamp(2rem,10vw,3.4rem);font-weight:700;margin:6px 0}
+svg{display:block;width:100%;height:110px}
+.grid{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+li>div{min-width:0}li>div:last-child{margin-left:auto;text-align:right;white-space:nowrap}
+i{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+small{display:block;color:var(--mute)}.hero small{color:#fff}
+.up{color:var(--up)}.down{color:var(--down)}
+.bar{display:flex;height:14px;border-radius:9px;overflow:hidden;margin-bottom:10px}
+.key li{padding:7px 0}.dot{width:10px;height:10px;border-radius:5px;flex:none}
+.card{box-shadow:0 14px 34px -24px #2a1a8a}
+li[data-i]{cursor:pointer}li[data-i]:hover b{color:var(--acc)}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{background:transparent;color:inherit;border-color:transparent;padding:8px 4px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.stats .card{padding:14px}.stats b{font-size:1.15rem}
+#eye{width:auto;padding:4px 12px;background:#ffffff26;border:0;font-size:.85rem}
+.row{display:flex;justify-content:space-between;align-items:center}
+dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:20px}
+dialog::backdrop{background:#0a0720b0;backdrop-filter:blur(5px)}
+dialog svg{color:var(--acc);margin:12px 0}
+.hero{background-size:220% 220%;animation:flow 12s ease-in-out infinite alternate}
+@keyframes flow{to{background-position:100% 100%}}
+#chart{position:relative;touch-action:pan-y;cursor:crosshair}
+#chart svg{height:150px}
+#chart.go svg{animation:reveal 1.6s ease-out both}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#cur{position:absolute;top:0;bottom:0;width:1px;background:#fff;pointer-events:none}
+#tip{min-height:1.5em;font-weight:800;text-align:right}
+.tape{overflow:hidden;white-space:nowrap;margin-bottom:12px}
+.tape div{display:inline-block;animation:run 28s linear infinite}
+.tape span{margin-right:24px;font-weight:600}
+@keyframes run{to{transform:translateX(-50%)}}
+.spark{width:56px!important;height:26px!important;flex:none;margin-left:auto}
+.spark+div{margin-left:0!important;min-width:82px}
+@media(max-width:420px){.spark{width:34px!important}li{gap:8px}li>i{width:36px;height:36px}li b{font-size:.92rem}li small{font-size:.76rem}.spark+div{min-width:74px}}
+#app:not([hidden])>*{animation:in .5s ease-out both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.logo{width:84px;height:84px;margin:0 auto 6px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(135deg,#4527d8,#c440b8);box-shadow:0 18px 40px -12px #8a3ffc;animation:float 4s ease-in-out infinite alternate}
+.logo svg{width:52px;height:52px}
+@keyframes float{to{transform:translateY(-8px)}}
+#gate{min-height:88vh;display:grid;place-items:center}
+#gate::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 15% 15%,#6b4bff55,transparent 45%),radial-gradient(circle at 90% 80%,#d044b044,transparent 45%)}
+#login{position:relative;margin:0;width:100%;max-width:360px;gap:10px}
+#login h1{font-size:1.8rem}
+.field{position:relative;margin-top:14px}
+.field input{font-size:16px;padding:17px 100px 17px 18px;background:var(--card)}
+#peek{position:absolute;right:6px;top:6px;bottom:6px;width:auto;padding:0 12px;background:transparent;border:0;color:var(--acc)}
+#err{color:var(--down);min-height:1.4em}
+#go{padding:17px;background:linear-gradient(90deg,#4f34e8,#9a3fe0);color:#fff;border:0}
+#go:disabled{opacity:.75}
+#go.wait::after{content:"";display:inline-block;width:14px;height:14px;margin-left:10px;vertical-align:-2px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.note{margin-top:22px;font-size:.75rem}
+button{-webkit-tap-highlight-color:transparent;min-height:44px}
+button:active,li[data-i]:active{transform:scale(.98)}
+@media(max-width:759px){
+ main{padding:14px 12px 96px}
+ .card{padding:16px;border-radius:20px}
+ #tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);animation:none}
+ #tabs button{font-size:.78rem}
+ #tabs button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+ .stats{grid-template-columns:1fr 1fr}
+ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:88vh;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+ dialog[open]{animation:up .3s ease-out}
+}
+@keyframes up{from{transform:translateY(100%)}}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.acts button{padding:10px 2px;font-size:.82rem}
+.acts button:nth-child(n+2),.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+#dealf{display:grid;gap:12px}
+select{font:inherit;font-size:16px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#amt{font-size:1.4rem}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;width:max-content;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.on{opacity:1}
+.mark{text-align:center;color:var(--mute);font-size:.72rem;margin:18px 0 0}
+.hbtn{display:flex;gap:8px}#bell b{margin-left:4px;font-size:.75rem}
+.notes{margin-bottom:12px;display:grid;gap:10px}
+#find{font-size:16px;padding:11px 14px;margin-bottom:8px}
+#day{font-weight:800}
+.book li{padding:5px 0;font-size:.85rem}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div id="gate">
+  <form id="login">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 33L19 23l7 6 12-15M29 14h9v9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>Kraken</h1>
+    <small>С возвращением, Даниил</small>
+    <div class="field"><input id="pass" type="password" placeholder="Пароль" aria-label="Пароль" autocomplete="off"><button type="button" id="peek">Показать</button></div>
+    <small id="err" role="alert"></small>
+    <button id="go">Войти</button>
+  </form>
+</div>
+<div id="app" hidden>
+  <header><div><h1>Kraken</h1><small id="clock"></small></div><div class="hbtn"><button type="button" id="bell" aria-label="Уведомления">🔔<b>3</b></button><button id="out">Выйти</button></div></header>
+  <div class="card notes" id="notes" hidden><small>Зачислены дивиденды по Роснефти: 1 980 ₽</small><small>Яндекс: бумага выше цены покупки на 26%</small><small>Выполнен вход в аккаунт</small></div>
+  <div class="tape" id="tape" aria-hidden="true"></div>
+  <section class="card hero">
+    <div class="row"><small>Даниил, на счёте</small><button id="eye" type="button">Скрыть сумму</button></div>
+    <div id="total"></div>
+    <div id="day"></div><small>Брокерский счёт № КБ-004817</small>
+    <div id="profit"></div>
+    <div class="seg" id="periods"></div>
+    <div id="tip"></div>
+    <div id="chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-label="График счёта"><path id="area" fill="#ffffff2e"/><path id="line" fill="none" stroke="#fff" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div id="cur" hidden></div></div>
+  </section>
+  <div class="acts"><button type="button" data-op="buy">Купить</button><button type="button" data-op="sell">Продать</button><button type="button" data-op="in">Пополнить</button><button type="button" data-op="out">Вывести</button></div>
+  <div class="stats" id="stats"></div>
+  <div class="seg" id="tabs"></div>
+  <div class="grid" id="t0">
+    <section class="card"><h2>Мои активы</h2><input id="find" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"><ul id="list"></ul></section>
+    <section class="card"><h2>Состав портфеля</h2><div class="bar" id="bar"></div><ul class="key" id="key"></ul></section>
+  </div>
+  <section class="card" id="t1" hidden><h2>История операций</h2><ul id="hist"></ul></section>
+  <section class="card" id="t4" hidden><h2>Биржа акций</h2><input id="mfind" type="search" placeholder="Найти акцию" aria-label="Найти акцию"><ul id="market"></ul></section>
+  <section class="card" id="t3" hidden><h2>Новости</h2><ul id="news"></ul></section>
+  <section class="card" id="t2" hidden><h2>Дивиденды за 2026 год</h2><ul id="divs"></ul></section>
+</div>
+<dialog id="deal"><form id="dealf"><h2 id="dt"></h2>
+<select id="who" aria-label="Акция"></select>
+<input id="amt" type="number" inputmode="numeric" min="1" step="1">
+<small id="hint"></small>
+<button id="ok">Подтвердить</button><button type="button" id="no" class="ghost">Отмена</button></form></dialog>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><div id="info"></div><form method="dialog"><button>Закрыть</button></form></dialog>
+<p class="mark"></p>
+</main>
+<script>
+// Пароль и активы меняются здесь
+const PASSWORD="Dn!7Kx#Burg-26";
+// название, буква, цвет, штук, цена покупки ₽, цена сейчас ₽, сектор
+const A=[
+["Сбербанк","С","#168f4a",200,240,300,"Банки"],
+["Лукойл","Л","#d92d3a",8,4900,5800,"Нефть и газ"],
+["Яндекс","Я","#e8590c",9,3400,4300,"Технологии"],
+["Газпром","Г","#1971c2",250,142,130,"Нефть и газ"],
+["Роснефть","Р","#a87c00",60,380,430,"Нефть и газ"],
+["Норникель","Н","#0b7285",150,118,140,"Металлы"],
+["Т-Технологии","Т","#495057",4,2600,3200,"Финансы"]
+];
+let CASH=2800,TOTAL=240000;
+const $=id=>document.getElementById(id);
+const rub=x=>Math.round(x).toLocaleString("ru-RU")+" ₽";
+const sign=x=>(x<0?"−":"+");
+A.push(...[["Магнит","М","#c92a2a",4700],["МТС","М","#e03131",215],["Аэрофлот","А","#1864ab",58],["ВТБ","В","#1c7ed6",82],["Полюс","П","#b08900",2150],["Татнефть","Т","#2b8a3e",640]].map(([n,l,c,p])=>[n,l,c,0,p,p,"Биржа"]));
+let price=A.map(a=>a[5]),hidden=false,rows=[];
+const m=s=>hidden?"•••••":s;
+const spark=p=>`<svg class="spark ${p<0?"down":"up"}" viewBox="0 0 56 26"><path fill="none" stroke="currentColor" stroke-width="2" d="${p<0?"M1 5L12 10L22 7L33 17L44 15L55 22":"M1 22L12 16L22 19L33 9L44 12L55 3"}"/></svg>`;
+const item=(l,c,t,sub,right,extra="",attr="",mid="")=>`<li ${attr}><i style="background:${c}">${l}</i><div><b>${t}</b><small>${sub}</small></div>${mid}<div><b>${right}</b>${extra}</div></li>`;
+const pc=p=>`<small class="${p<0?"down":"up"}">${sign(p)}${Math.abs(p).toFixed(1)}%</small>`;
+function draw(){
+  rows=A.map(([n,l,c,q,b,,sec],i)=>({n,l,c,q,b,sec,p:price[i],v:q*price[i],pct:(price[i]/b-1)*100}));
+  const total=rows.reduce((s,r)=>s+r.v,CASH),gain=rows.reduce((s,r)=>s+r.q*(r.p-r.b),0);
+  TOTAL=total;
+  const day=rows.reduce((s,r,i)=>s+r.q*(r.p-A[i][5]*.991),0);
+  $("day").textContent=m("Сегодня "+sign(day)+rub(Math.abs(day)));
+  $("total").textContent=m(rub(total));
+  $("profit").textContent=m(sign(gain)+rub(Math.abs(gain))+" за всё время");
+  const best=rows.filter(r=>r.q).concat(rows[0]).sort((a,b)=>b.pct-a.pct)[0];
+  $("stats").innerHTML=[["Вложено",m(rub(total-gain))],["Лучшая акция",best.n+" +"+best.pct.toFixed(0)+"%"],["Дивиденды",m(rub(12480))],["Свободные деньги",m(rub(CASH))]].map(x=>`<div class="card"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+  $("list").innerHTML=rows.map((r,i)=>item(r.l,r.c,r.n,r.q+" шт. по "+rub(r.p),m(rub(r.v)),pc(r.pct),`data-i="${i}" tabindex="0"`,spark(r.pct))).join("")+item("₽","#2b8a3e","Рубли","Свободные средства",m(rub(CASH)));
+  const all=[...rows,{n:"Рубли",c:"#2b8a3e",v:CASH}];
+  $("market").innerHTML=rows.map((r,i)=>{const d=(price[i]/(A[i][5]*.991)-1)*100*(i%3===1?-1:1);return item(r.l,r.c,r.n,r.q?"В портфеле: "+r.q+" шт.":"Нет в портфеле",r.p.toLocaleString("ru-RU",{maximumFractionDigits:1})+" ₽",pc(d),`data-i="${i}" tabindex="0"`,spark(d))}).join("");
+  filter();
+  if(!$("tape").innerHTML){const t=rows.map(r=>`<span>${r.n} ${rub(r.p)} <b class="${r.pct<0?"down":"up"}">${r.pct<0?"▼":"▲"}</b></span>`).join("");$("tape").innerHTML="<div>"+t+t+"</div>"}
+  $("bar").innerHTML=all.map(r=>`<span style="flex:${r.v};background:${r.c}"></span>`).join("");
+  $("key").innerHTML=all.filter(r=>r.v).map(r=>`<li><span class="dot" style="background:${r.c}"></span><div>${r.n}</div><div>${(r.v/total*100).toFixed(1)}%</div></li>`).join("");
+}
+const charts={"Неделя":[60,66,48,55,40,44,30,22],"Месяц":[75,70,78,58,62,45,50,33,36,18],"Год":[90,82,86,68,72,55,61,42,47,30,33,12]};
+let cur="Год";
+function chart(name){
+  cur=name;
+  $("chart").classList.remove("go");void $("chart").offsetWidth;$("chart").classList.add("go");
+  $("cur").hidden=true;$("tip").textContent="";
+  const h=charts[name],d="M"+h.map((y,i)=>(i*300/(h.length-1)).toFixed(1)+" "+y).join(" L");
+  $("line").setAttribute("d",d);$("area").setAttribute("d",d+" L300 100 L0 100Z");
+  [...$("periods").children].forEach(x=>x.ariaPressed=x.textContent===name);
+}
+function tab(n){
+  [0,1,2,3,4].forEach(i=>$("t"+i).hidden=i!==n);
+  [...$("tabs").children].forEach((x,i)=>x.ariaPressed=i===n);
+}
+function seg(id,names,fn){names.forEach((n,i)=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>fn(n,i);$(id).append(b)})}
+seg("periods",Object.keys(charts),n=>chart(n));
+seg("tabs",["Портфель","История","Дивиденды","Новости","Биржа"],(n,i)=>tab(i));
+$("hist").innerHTML=[["18 дек","Яндекс",9,3400],["2 ноя","Т-Технологии",4,2600],["14 сен","Норникель",150,118],["6 июн","Роснефть",60,380],["21 апр","Газпром",250,142],["3 мар","Лукойл",8,4900],["15 янв","Сбербанк",200,240]].map(([d,n,q,p])=>item("+","#5a3df0","Покупка: "+n,d+" 2026, "+q+" шт. по "+rub(p),rub(q*p))).join("");
+$("divs").innerHTML=[["Лукойл","#d92d3a","10 июн",4320],["Сбербанк","#168f4a","18 июл",6180],["Роснефть","#a87c00","8 авг",1980]].map(([n,c,d,v])=>item("₽",c,n,d+" 2026","+"+rub(v))).join("");
+function open_(e){
+  const li=e.target.closest("[data-i]");if(!li)return;
+  const r=rows[li.dataset.i];
+  $("info").innerHTML=`<h2>${r.n}</h2><small>${r.sec}</small><svg viewBox="0 0 300 100" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" d="${r.pct<0?"M0 20 L50 35 L100 28 L150 55 L200 48 L250 70 L300 78":"M0 85 L50 68 L100 74 L150 45 L200 52 L250 28 L300 15"}"/></svg><ul>${[["Цена сейчас",rub(r.p)],["Средняя цена покупки",rub(r.b)],["Количество",r.q+" шт."],["Стоимость",m(rub(r.v))],["Результат",m(sign(r.pct)+rub(Math.abs(r.q*(r.p-r.b))))]].map(x=>`<li><div>${x[0]}</div><div><b>${x[1]}</b></div></li>`).join("")}</ul>`;
+  const book=[3,2,1,-1,-2,-3].map(k=>`<li><div class="${k>0?"down":"up"}">${k>0?"Продажа":"Покупка"}</div><div>${(r.p*(1+k*.0007)).toFixed(1)} ₽, ${40+Math.abs(k)*37} шт.</div></li>`).join("");
+  $("info").insertAdjacentHTML("beforeend",`<h2>Стакан заявок</h2><ul class="book">${book}</ul><div class="quick"><button type="button" data-q="buy">Купить</button><button type="button" data-q="sell">Продать</button></div>`);
+  $("info").querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{$("dlg").close();deal(x.dataset.q);$("who").value=li.dataset.i;hint()});
+  $("dlg").showModal();
+}
+$("list").onclick=open_;
+$("list").onkeydown=e=>{if(e.key==="Enter")open_(e)};
+$("eye").onclick=()=>{hidden=!hidden;$("eye").textContent=hidden?"Показать сумму":"Скрыть сумму";draw()};
+$("news").innerHTML=[["Сбербанк","#168f4a","С","Акции растут третью неделю подряд","сегодня"],["Яндекс","#e8590c","Я","Компания представила новые сервисы","вчера"],["Лукойл","#d92d3a","Л","Аналитики ждут высоких дивидендов","26 дек"],["Газпром","#1971c2","Г","Бумаги торгуются без заметной динамики","24 дек"]].map(([n,c,l,t,d])=>item(l,c,t,n+", "+d,"")).join("");
+function point(e){
+  const box=$("chart").getBoundingClientRect(),h=charts[cur];
+  const i=Math.max(0,Math.min(h.length-1,Math.round((e.clientX-box.left)/box.width*(h.length-1))));
+  const k={"Неделя":150,"Месяц":250,"Год":700}[cur];
+  $("cur").hidden=false;$("cur").style.left=i/(h.length-1)*100+"%";
+  $("tip").textContent=m(rub(TOTAL-(h[i]-h[h.length-1])*k));
+}
+$("chart").onpointermove=$("chart").onpointerdown=point;
+function filter(){const q=$("find").value.trim().toLowerCase();[...$("list").children].forEach(li=>li.hidden=!li.querySelector("b").textContent.toLowerCase().includes(q)||(li.dataset.i&&!A[li.dataset.i][3]));
+  const w=$("mfind").value.trim().toLowerCase();[...$("market").children].forEach(li=>li.hidden=!li.querySelector("b").textContent.toLowerCase().includes(w))}
+$("find").oninput=$("mfind").oninput=filter;
+$("market").onclick=open_;$("market").onkeydown=$("list").onkeydown;
+$("bell").onclick=()=>{$("notes").hidden=!$("notes").hidden;$("bell").innerHTML="🔔"};
+const tick=()=>$("clock").textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU");
+tick();setInterval(tick,1000);
+chart("Год");tab(0);
+let op="buy",timer;
+const titles={buy:"Купить акции",sell:"Продать акции",in:"Пополнить счёт",out:"Вывести деньги"};
+const trade=()=>op==="buy"||op==="sell";
+function hint(){
+  const i=+$("who").value,n=Math.floor(+$("amt").value)||0;
+  $("hint").textContent=trade()?"Сумма "+rub(n*price[i])+". Свободно "+rub(CASH)+", у тебя "+A[i][3]+" шт.":"Свободно "+rub(CASH);
+}
+function deal(kind){
+  op=kind;$("dt").textContent=titles[op];
+  $("who").hidden=!trade();
+  $("amt").value=trade()?1:1000;
+  $("amt").setAttribute("aria-label",trade()?"Количество":"Сумма в рублях");
+  hint();$("deal").showModal();
+}
+function toast(t){$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(timer);timer=setTimeout(()=>$("toast").classList.remove("on"),2500)}
+document.querySelectorAll("[data-op]").forEach(b=>b.onclick=()=>deal(b.dataset.op));
+$("who").innerHTML=A.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("");
+$("who").onchange=$("amt").oninput=hint;
+$("no").onclick=()=>$("deal").close();
+$("dealf").onsubmit=e=>{
+  e.preventDefault();
+  const i=+$("who").value,a=A[i],n=Math.floor(+$("amt").value);
+  const sum=trade()?n*price[i]:n;
+  let err="";
+  if(!(n>0))err="Введи число больше нуля";
+  else if((op==="buy"||op==="out")&&sum>CASH)err="Не хватает денег, сначала пополни счёт";
+  else if(op==="sell"&&n>a[3])err="У тебя нет столько акций";
+  if(err){$("hint").textContent=err;return}
+  if(op==="buy"){a[4]=(a[4]*a[3]+sum)/(a[3]+n);a[3]+=n;CASH-=sum}
+  else if(op==="sell"){a[3]-=n;CASH+=sum}
+  else CASH+=op==="in"?n:-n;
+  const name=trade()?titles[op].split(" ")[0]+": "+a[0]+", "+n+" шт.":titles[op];
+  $("hist").insertAdjacentHTML("afterbegin",item(op==="sell"||op==="out"?"−":"+","#5a3df0",name,"только что",rub(sum)));
+  $("deal").close();draw();toast("Готово: "+name);
+};
+function show(on){$("gate").hidden=on;$("app").hidden=!on;if(on)chart(cur);scrollTo(0,0)}
+$("peek").onclick=()=>{const p=$("pass"),t=p.type==="password";p.type=t?"text":"password";$("peek").textContent=t?"Скрыть":"Показать"};
+$("login").onsubmit=e=>{
+  e.preventDefault();
+  const go=$("go"),ok=$("pass").value===PASSWORD;
+  $("err").textContent="";$("login").classList.remove("shake");
+  go.disabled=true;go.classList.add("wait");go.textContent="Проверяем";
+  setTimeout(()=>{
+    go.disabled=false;go.classList.remove("wait");go.textContent="Войти";
+    $("pass").value="";
+    if(ok)show(true);
+    else{$("err").textContent="Неверный пароль. Попробуй ещё раз.";$("login").classList.add("shake")}
+  },1100);
+};
+$("out").onclick=()=>show(false);
+draw();
+setInterval(()=>{price=A.map(a=>a[5]*(1+(Math.random()-.5)*.0008));draw()},6000);
+</script>
+</body>
+</html>
